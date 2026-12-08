@@ -61,7 +61,45 @@ app working without a REST client, and calls the same in-memory store.
 
 ## Tests
 
+Unit tests with coverage (E2E tests are excluded because they need a running server):
+
 ```bash
-pytest
+python -m pytest -v --ignore=tests/e2e --cov=app --cov-report=term-missing --cov-fail-under=90
 ```
 
+## Docker and End-to-End Tests (Assignment 4)
+
+### Prerequisites
+
+- Python 3.10+ with the project's virtual environment active
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux)
+- Playwright and Chromium for the E2E tests:
+
+```bash
+pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+### Build, run and stop the container
+
+Run these from the `equipment-rental-management` folder:
+
+```bash
+docker build -t cisc327-a4 .
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+The app listens on port 5000 and is available at `http://localhost:5000`.
+Stop it with Ctrl+C in the terminal running it, or run `docker stop <container id>` from another terminal (`docker ps` lists the ID).
+
+**Note:** all data is stored in memory, so it does not persist after the container stops.
+
+### Run the E2E tests
+
+Start the app (either `python run.py` locally, or the container above, but not both, since they share port 5000). Then, in a second terminal with the virtual environment active:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+The same unchanged command runs against the local app or the container. Each test creates its own data, so tests do not depend on each other.
